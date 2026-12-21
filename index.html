@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="nhzhu.photography 的个人摄影画册。青岛、天坛、雍和宫。">
+  <title>nhzhu.photography · 摄影画册</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="photos.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14.5"/>
+      <path d="M15.9 1.5 8.6 14m19.9-5.2H14m14.6 14.4L21.3 10.6M16 30.5l7.3-12.6M3.4 23.2H18M3.4 8.8l7.3 12.6"/>
+    </symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.7"/><circle cx="12" cy="7.7" r=".94" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </svg>
+
+  <main id="book" aria-label="摄影画册" aria-roledescription="轮播">
+    <button type="button" id="stage" title="查看完整构图" aria-label="查看完整构图">
+      <span id="canvas"></span>
+    </button>
+    <p id="load-error" hidden role="alert">图片未能载入，请切换作品或重新打开画册。</p>
+    <div class="shading"></div>
+    <footer id="dock">
+      <div class="caption">
+        <h1 id="title"></h1>
+        <div class="meta">
+          <svg aria-hidden="true"><use href="#pin"/></svg>
+          <span id="place"></span><span class="dash"></span><time id="date"></time>
+          <button id="details" class="icon" title="拍摄信息" aria-label="拍摄信息" aria-haspopup="dialog"><svg><use href="#info"/></svg></button>
+        </div>
+      </div>
+      <div id="strip" role="group" aria-label="本组照片"></div>
+      <div class="transport">
+        <div class="counter" aria-hidden="true"><span id="now"></span><i></i><span id="count"></span></div>
+        <button id="back" class="ring" title="上一张" aria-label="上一张"><svg><use href="#prev"/></svg></button>
+        <button id="forward" class="ring" title="下一张" aria-label="下一张"><svg><use href="#next"/></svg></button>
+      </div>
+    </footer>
+    <button class="icon" id="return" aria-label="返回画册" title="返回画册" hidden><svg><use href="#close"/></svg></button>
+    <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
+  </main>
+  <section id="index" aria-label="作品索引" hidden>
+    <div class="index-head">
+      <h2>作品索引<sup id="result-count"></sup></h2>
+      <div id="filters" role="group" aria-label="按系列筛选"></div>
+    </div>
+    <div id="catalog"></div>
+  </section>
+  <section id="about" aria-label="关于" hidden>
+    <div class="spread">
+      <figure><img id="about-photo" alt=""><figcaption id="about-caption"></figcaption></figure>
+      <div class="colophon">
+        <h2>关于画册</h2>
+        <p>从青岛的海边到北京的殿宇，沿着光线翻看这本画册。海湾入夜时亮起的第一盏灯，掠过祈年殿的夕阳，还有雍和宫树影间的一缕青烟。</p>
+        <div id="chapters" aria-label="选择系列"></div>
+        <small>© 2026 nhzhu.photography</small>
+      </div>
+    </div>
+  </section>
+  <header id="masthead">
+    <button class="brand" id="home" aria-label="nhzhu.photography 首页">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <span>nhzhu.<em>photography</em></span>
+    </button>
+    <nav aria-label="主导航">
+      <button id="show-book" aria-current="page">画册</button>
+      <button id="show-index"><svg aria-hidden="true"><use href="#grid"/></svg>作品索引</button>
+      <button id="show-about">关于</button>
+    </nav>
+    <div id="utilities">
+      <button id="autoplay" class="icon" aria-label="自动播放" title="自动播放" aria-pressed="false"><svg><use href="#play"/></svg></button>
+      <button id="fullscreen" class="icon" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button>
+    </div>
+  </header>
+  <dialog id="information" aria-labelledby="info-title">
+    <button id="dismiss" class="icon" autofocus aria-label="关闭拍摄信息"><svg><use href="#close"/></svg></button>
+    <h2 id="info-title"></h2>
+    <p id="info-date"></p>
+    <p class="gear">Nikon Z50II<br><span>NIKKOR Z DX 18–140mm f/3.5–6.3 VR</span></p>
+    <dl>
+      <div><dt>焦距</dt><dd></dd></div>
+      <div><dt>光圈</dt><dd></dd></div>
+      <div><dt>快门</dt><dd></dd></div>
+      <div><dt>感光度</dt><dd></dd></div>
+    </dl>
+    <button id="original">查看完整构图</button>
+  </dialog>
+  <noscript>请启用 JavaScript 查看摄影画册。</noscript>
+</body>
+</html>
