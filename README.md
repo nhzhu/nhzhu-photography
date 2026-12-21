@@ -1,52 +1,56 @@
+<img src="mark.svg" alt="NHZHU Photography mark" width="96">
+
 # NHZHU Photography
 
-一个静态摄影作品集，以照片为中心，按系列浏览影像与拍摄信息。
+A static photography portfolio centered on the images, organized into series with location and capture details.
 
-[访问网站](https://zhn-nibs.github.io/)
+[Visit the site](https://zhn-nibs.github.io/)
 
-## 功能
+## Features
 
-画册支持翻页、缩略图导航和自动轮播；点击照片可查看完整构图。目录可按系列筛选，信息面板展示拍摄参数。页面适配不同屏幕尺寸。
+Browse the gallery with previous and next controls, thumbnails, and autoplay. Click a photograph to see its full composition. The index can be filtered by series, and the information panel shows capture settings. The layout adapts to different screen sizes.
 
-## 本地预览
+## Local preview
 
-本项目使用 HTML、CSS 和原生 JavaScript，无需安装依赖或构建。下载仓库后，在浏览器中打开根目录的 `index.html` 即可预览；修改后刷新页面查看结果。
+The site uses HTML, CSS, and vanilla JavaScript; no dependencies or build step are required. Download the repository and open `index.html` in a browser. Refresh the page after making changes.
 
-## 文件结构
+## File structure
 
-`index.html` 是页面结构；`style.css` 控制外观；`gallery.js` 处理画册交互；`photos.js` 保存系列和照片数据；`images/` 存放大图及缩略图；`mark.svg` 是站点标识。
+`index.html` contains the page structure; `style.css` controls the appearance; `gallery.js` handles gallery interactions; `photos.js` holds series and photograph data; `images/` contains the full-size images and thumbnails; `mark.svg` is the site mark.
 
-## 添加照片
+## Adding photographs
 
-1. 准备两张 JPEG：适合网页展示的大图和同一构图的较小缩略图。为避免加载过慢，建议先压缩文件，并保留原始照片的另存备份。
-2. 将文件放入 `images/`，使用相同的唯一文件名基底。例如 `photo-031.jpg` 是大图，`photo-031-sm.jpg` 是缩略图。扩展名固定为小写 `.jpg`；不要覆盖已有文件。
-3. 打开 `photos.js`，在目标系列的 `photos` 数组中添加一项。`file` 只写文件名基底，不带路径、`-sm` 或扩展名。按实际照片替换下面的示例值：
+Prepare two JPEGs of the same image: a web-sized full image and a smaller thumbnail. Compress them to avoid slow loading, and keep a separate backup of the original.
+
+Place both files in `images/` with the same base name, for example `photo-031.jpg` for the full image and `photo-031-sm.jpg` for the thumbnail. The extension must be lowercase `.jpg`; do not overwrite existing files.
+
+In `photos.js`, add an item to the desired series' `photos` array. Set `file` to the base name only, without the path, `-sm`, or extension. Replace the sample details with the photograph's own information:
 
 ```js
-{ "file": "photo-031", "title": "照片标题", "alt": "简短描述画面", "width": 3000, "height": 2000, "settings": ["50 mm", "f/4", "1/125 s", "ISO 100"], "focus": "50% 50%" },
+{ "file": "photo-031", "title": "Photo title", "alt": "A brief description of the scene", "width": 3000, "height": 2000, "settings": ["50 mm", "f/4", "1/125 s", "ISO 100"], "focus": "50% 50%" },
 ```
 
-`width` 和 `height` 填大图的实际像素尺寸；`settings` 依次为焦距、光圈、快门和 ISO，用于信息面板。`alt` 是图片的文字描述；可选的 `focus` 控制裁切时的焦点位置，省略时居中。数组中各项之间要有逗号，保留原有括号。
+Set `width` and `height` to the actual full image dimensions. `settings` contains focal length, aperture, shutter speed, and ISO for the information panel; `alt` describes the image. The optional `focus` controls the crop's focal point and defaults to the center. Use commas between array entries, but not after the last entry.
 
-4. 保存后在本地刷新，检查缩略图、大图、标题、信息和裁切位置。照片按 `photos.js` 中系列及照片数组的顺序显示；调整顺序只需移动对应条目。
+Save and refresh the local preview. Check the thumbnail, full image, title, details, and focal point. The gallery follows the order of series and photographs in `photos.js`; move entries to change that order.
 
-### 新建系列
+### Adding a series
 
-在 `window.albums` 数组中参照现有系列添加对象，使用不重复的 `id`。`name` 是系列名称，`place` 和 `date` 是地点与日期，`title` 是系列标题；把照片条目放进 `photos` 数组。目录筛选和章节会根据系列数据生成。
+Add an object to `window.albums` in `photos.js`, following the existing series. Use a unique `id`; `name` is the series name, `place` and `date` describe the location and date, and `title` is the series title. Put the image entries in its `photos` array. The index filters and chapter labels are generated from the series data.
 
 ```js
-{ id: "new-series", name: "新系列", place: "地点", title: "系列标题", date: "2026.12", photos: [
-      { "file": "photo-031", "title": "照片标题", "alt": "简短描述画面", "width": 3000, "height": 2000, "settings": ["50 mm", "f/4", "1/125 s", "ISO 100"] }
+{ id: "new-series", name: "New series", place: "Location", title: "Series title", date: "2026.12", photos: [
+      { "file": "photo-031", "title": "Photo title", "alt": "A brief description of the scene", "width": 3000, "height": 2000, "settings": ["50 mm", "f/4", "1/125 s", "ISO 100"] }
 ] },
 ```
 
-示例仅说明结构；请使用自己的文件名和实际信息。新系列也需要至少一张已准备好的照片。
+The example shows the structure only. Use your own filenames and details, and prepare at least one photograph for the new series.
 
-## 发布更新
+## Publishing updates
 
-将新增的两张图片和修改后的 `photos.js` 一起提交到仓库的 `main` 分支。这个仓库的 GitHub Pages 从 `main` 的根目录发布；提交后在仓库的 Actions 或部署记录中等待构建完成，再刷新网站核对。若使用 GitHub 网页上传，请在 `images/` 内上传图片，并在根目录更新 `photos.js`。
+Commit both image files and the edited `photos.js` to `main`. GitHub Pages publishes from the root of `main`; check the Actions deployment for success before refreshing the site. If uploading through GitHub, upload the images inside `images/` and update `photos.js` at the repository root.
 
-## 使用与许可
+## Use and license
 
-仓库目前没有附带许可证文件。代码和照片的使用或转载权限请先与作者确认；公开可访问并不等同于授予使用许可。
+This repository does not currently include a license file. Contact the author before using or redistributing the code or photographs. Public access does not by itself grant permission to use them.
 
