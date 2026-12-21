@@ -4,7 +4,7 @@
 
 A static photography portfolio centered on the images, organized into series with location and capture details.
 
-[Visit the site](https://zhn-nibs.github.io/nhzhu-photography/)
+[Visit the site](https://nhzhu.github.io/nhzhu-photography/)
 
 ## Features
 
