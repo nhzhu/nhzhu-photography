@@ -34,43 +34,7 @@
     $('book').classList.toggle('framed',framed);
     if (displayed) displayed.classList.toggle('framed', framed);
   }
-  function load(p) {
-    const ticket = ++serial;
-    const img = new Image();
-    img.className = 'slide';
-    img.alt = p.alt;
-    img.style.objectPosition = p.focus || '50% 50%';
-    img.fetchPriority = 'high';
-    img.decoding = 'async';
-    $('load-error').hidden = true;
-    img.onerror = () => {
-      if (ticket !== serial) return;
-      if (img.src.endsWith('-sm.jpg')) {
-        $('canvas').replaceChildren();
-        $('load-error').hidden = false;
-        play(false);
-      } else {
-        img.src = src(p,true);
-      }
-    };
-    img.onload = async () => {
-      try { await img.decode(); } catch {}
-      if (ticket !== serial) return;
-      displayed = img;
-      sizePhoto();
-      $('canvas').append(img);
-      requestAnimationFrame(() => {
-        if (ticket !== serial) { img.remove(); return; }
-        img.classList.add('visible');
-        const others = [...$('canvas').children].filter(node => node !== img);
-        setTimeout(() => others.forEach(node => node.remove()), 600);
-      });
-      if (!navigator.connection?.saveData) prefetch.src = src(photos[(photos.indexOf(p)+1)%photos.length]);
-    };
-    img.src = src(p);
-  }
-
-  function buildStrip(album) {
+  function load(p) { const ticket = ++serial; const canvas = $('canvas'); let thumbFailed = false, fullFailed = false, fullReady = false; $('load-error').hidden = true; const makeSlide = () => { const img = new Image(); img.className = 'slide'; img.alt = p.alt; img.decoding = 'async'; img.style.objectPosition = p.focus || '50% 50%'; return img; }; const fail = () => { if (ticket !== serial || !thumbFailed || !fullFailed) return; canvas.replaceChildren(); $('load-error').hidden = false; play(false); }; const show = img => { if (ticket !== serial) return; displayed = img; sizePhoto(); const old = [...canvas.children]; canvas.append(img); requestAnimationFrame(() => { if (ticket !== serial) { img.remove(); return; } img.classList.add('visible'); old.forEach(node => node.classList.remove('visible')); setTimeout(() => old.forEach(node => node.remove()), 250); }); }; const thumb = makeSlide(); thumb.onload = () => { if (!fullReady) show(thumb); }; thumb.onerror = () => { thumbFailed = true; fail(); }; thumb.src = src(p, true); const full = makeSlide(); full.fetchPriority = 'high'; full.onload = async () => { try { await full.decode(); } catch {} if (ticket !== serial) return; fullReady = true; show(full); if (!navigator.connection?.saveData) prefetch.src = src(photos[(photos.indexOf(p) + 1) % photos.length]); }; full.onerror = () => { fullFailed = true; fail(); }; full.src = src(p); }   function buildStrip(album) {
     const strip = $('strip');
     strip.setAttribute('aria-label', album.name + '系列');
     strip.replaceChildren();
