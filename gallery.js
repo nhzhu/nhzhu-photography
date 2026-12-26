@@ -3,12 +3,13 @@
   const $ = id => document.getElementById(id);
   const albums = window.albums;
   const photos = albums.flatMap(album => album.photos.map((p, i) => ({...p, album, i})));
-  // A four-chapter exhibition. Keep archive IDs and series ordering intact.
+  // A five-chapter exhibition, in the photographer’s chosen order. Keep archive IDs and series ordering intact.
   const exhibition = [
-    { name:'山海之间', files:['photo-099','photo-106','photo-038','photo-094'] },
-    { name:'人间片刻', files:['photo-057','photo-062','photo-065','photo-051'] },
-    { name:'光落檐间', files:['photo-045','photo-048','photo-023','photo-012'] },
-    { name:'灯火归途', files:['photo-034','photo-077','photo-079','photo-001'] }
+    { name:'海湾微光', files:['photo-001','photo-002','photo-008','photo-003'] },
+    { name:'日常与香火', files:['photo-015','photo-023','photo-076'] },
+    { name:'海上来信', files:['photo-034','photo-040','photo-094'] },
+    { name:'秋色与远山', files:['photo-032','photo-044','photo-055','photo-045','photo-047','photo-099','photo-109'] },
+    { name:'灯火洛阳', files:['photo-086','photo-087'] }
   ];
   const selected = exhibition.flatMap((chapter, chapterIndex) => chapter.files.map(file => {
     const photo = photos.find(p => p.file === file);
@@ -37,6 +38,7 @@
   prefetch.fetchPriority = 'low';
 
   function needsFrame(p) {
+    if (selectedMode) return false;
     const ratio = innerWidth / innerHeight;
     // Only crop across similar aspect ratios. The coastal cover has a separate phone crop.
     const factor = ratio * p.height / p.width;
@@ -50,7 +52,7 @@
   }
   function load(p) { const ticket = ++serial; const canvas = $('canvas'); let thumbFailed = false, fullFailed = false, fullReady = false; $('load-error').hidden = true; const makeSlide = () => { const img = new Image(); img.className = 'slide'; img.alt = p.alt; img.decoding = 'async'; img.style.objectPosition = p.focus || '50% 50%'; return img; }; const fail = () => { if (ticket !== serial || !thumbFailed || !fullFailed) return; canvas.replaceChildren(); $('load-error').hidden = false; play(false); }; const show = img => { if (ticket !== serial) return; displayed = img; sizePhoto(); const old = [...canvas.children]; canvas.append(img); requestAnimationFrame(() => { if (ticket !== serial) { img.remove(); return; } img.classList.add('visible'); old.forEach(node => node.classList.remove('visible')); setTimeout(() => old.forEach(node => node.remove()), 250); }); }; const thumb = makeSlide(); thumb.onload = () => { if (!fullReady) show(thumb); }; thumb.onerror = () => { thumbFailed = true; fail(); }; thumb.src = src(p, true); const full = makeSlide(); full.fetchPriority = 'high'; full.onload = async () => { try { await full.decode(); } catch {} if (ticket !== serial) return; fullReady = true; show(full); if (!navigator.connection?.saveData) { const items = sequence(); prefetch.src = src(items[(items.indexOf(p) + 1) % items.length]); } }; full.onerror = () => { fullFailed = true; fail(); }; full.src = src(p); }   function buildStrip() {
     const strip = $('strip');
-    strip.setAttribute('aria-label', selectedMode ? '首页精选 · 十六帧' : current.album.name + '系列');
+    strip.setAttribute('aria-label', selectedMode ? '首页精选 · ' + selected.length + ' 帧' : current.album.name + '系列');
     strip.replaceChildren();
     for (const p of sequence()) {
       const button = make('button');
@@ -76,6 +78,7 @@
     $('caption').dataset.kicker = selectedMode ? padded(p.chapterIndex + 1) + ' / ' + p.chapter + ' · SELECTED' : 'FIELD NOTES / ' + p.album.name;
     $('exhibition-note').hidden = !selectedMode;
     $('explore-archive').hidden = !selectedMode;
+    $('back-to-series').hidden = selectedMode;
     $('place').textContent = p.album.place;
     $('date').dateTime = p.album.date.split(' — ')[0].replace('.','-');
     $('date').textContent = p.album.date;
@@ -151,7 +154,7 @@
   }
   function updateURL(push = false) {
     const hash = page === 'book' ? (selectedMode ? 'selected/' + current.file : current.file) : page === 'index' && category ? 'index/'+category : page;
-    document.title = (page === 'book' ? current.title : page === 'index' ? '作品索引' : '关于画册') + ' · nhzhu.photography';
+    document.title = (page === 'book' ? current.title : page === 'index' ? (albums.find(a => a.id === category)?.name || '影像目录') : '关于画册') + ' · nhzhu.photography';
     if (location.hash === '#'+hash) return;
     try {
       history[push ? 'pushState' : 'replaceState'](null,'','#'+hash);
@@ -160,7 +163,7 @@
   function route() {
     if ($('information').open) $('information').close();
     const [id,filter] = location.hash.slice(1).split('/');
-    category = albums.some(a => a.id===filter) ? filter : '';
+    category = filter === 'all' || albums.some(a => a.id===filter) ? filter : '';
     const secondary = id === 'index' || id === 'about';
     if (!secondary) selectedMode = !id || id === 'selected';
     const photo = secondary ? current || selected[0] : selectedMode ? selected.find(p => p.file === filter) || selected[0] : photos.find(p => p.file === id);
@@ -168,27 +171,64 @@
     switchPage(id === 'index' || id === 'about' ? id : 'book');
     updateURL();
   }
+  function openSeries(album, push = true) {
+    category = album.id;
+    switchPage('index');
+    updateURL(push);
+    $('index-title').focus({preventScroll:true});
+  }
   function renderIndex() {
+    const album = albums.find(a => a.id === category);
+    const covers = !category;
+    $('index').classList.toggle('series-overview', covers);
     for (const b of $('filters').children) b.setAttribute('aria-pressed',String(b.dataset.album===category));
-    const items = photos.filter(p => !category || p.album.id===category);
-    $('result-count').textContent = items.length;
-    $('catalog').replaceChildren(...items.map(p => {
-      const tile = make('button','','tile');
-      setCurrent(tile,p===current);
-      const img = new Image();
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.alt = p.alt;
-      img.style.objectPosition = p.focus || 'center';
-      img.src = src(p,true);
-      const mat = make('span','','mat');
-      mat.append(img);
-      const legend = make('span',p.title,'legend');
-      legend.append(make('small',p.album.name));
-      tile.append(mat,legend);
-      tile.onclick = () => { choose(p, false, false); $('stage').focus({preventScroll:true}); };
-      return tile;
-    }));
+    $('index-title').textContent = covers ? '系列目录' : album ? album.name : '全部照片';
+    $('result-count').textContent = covers ? albums.length : album ? album.photos.length : photos.length;
+    $('index-summary').textContent = covers ? '从一张封面开始，走进一组照片。' : album ? '保留画面的原始比例，按拍摄系列慢慢翻看。' : '110 张照片，沿着系列顺序展开。';
+    $('series-intro').hidden = !album;
+    if (album) {
+      $('series-title').textContent = album.title;
+      $('series-meta').textContent = album.place + ' / ' + album.date;
+      $('series-note').textContent = album.note;
+      $('series-start').onclick = () => choose(photos.find(p => p.album === album),false,false);
+    }
+    const catalog = $('catalog');
+    catalog.classList.toggle('series-catalog', covers);
+    catalog.classList.toggle('photo-catalog', !covers);
+    if (covers) {
+      catalog.replaceChildren(...albums.map((album, i) => {
+        const photo = photos.find(p => p.album === album && p.file === album.cover) || photos.find(p => p.album === album);
+        const tile = make('button','','series-card');
+        tile.setAttribute('aria-label', album.name + ' · ' + album.title + ' · ' + album.photos.length + ' 张');
+        const mat = make('span','','series-cover');
+        const img = new Image();
+        img.src = src(photo,true); img.alt = photo.alt;
+        img.style.objectPosition = album.coverFocus || photo.focus || '50% 50%';
+        img.width = photo.width; img.height = photo.height;
+        img.loading = 'lazy'; img.decoding = 'async';
+        mat.append(img);
+        const label = make('span','','series-card-meta');
+        label.append(make('small',padded(i+1) + ' / ' + album.name),make('small',album.photos.length+' 张'));
+        tile.append(mat,label,make('span',album.title,'series-card-title'),make('span',album.note,'series-card-note'),make('span','进入系列 ↗','series-card-enter'));
+        tile.onclick = () => openSeries(album);
+        return tile;
+      }));
+    } else {
+      const items = photos.filter(p => !album || p.album === album);
+      catalog.replaceChildren(...items.map(p => {
+        const tile = make('button','','tile');
+        setCurrent(tile,p.file===current?.file);
+        const img = new Image();
+        img.loading = 'lazy'; img.decoding = 'async'; img.alt = p.alt;
+        img.width = p.width; img.height = p.height; img.src = src(p,true);
+        const mat = make('span','','mat'); mat.append(img);
+        const legend = make('span',p.title,'legend');
+        legend.append(make('small',p.album.name));
+        tile.append(mat,legend);
+        tile.onclick = () => { choose(p,false,false); $('stage').focus({preventScroll:true}); };
+        return tile;
+      }));
+    }
     $('index').scrollTop = 0;
   }
   function showInfo() {
@@ -217,15 +257,15 @@
     sizePhoto();
   }
   $('archive-note').textContent = albums.length + ' 个系列 / ' + photos.length + ' 张照片';
-  for (const album of [{id:'',name:'全部'},...albums]) {
+  for (const album of [{id:'',name:'系列'},{id:'all',name:'全部照片'},...albums]) {
     const filter = make('button',album.name);
     filter.dataset.album = album.id;
-    filter.onclick = () => { category = album.id; renderIndex(); updateURL(); };
+    filter.onclick = () => { category = album.id; renderIndex(); updateURL(true); };
     $('filters').append(filter);
-    if (!album.id) continue;
+    if (!album.id || album.id === 'all') continue;
     const chapter = make('button');
     chapter.append(make('span',album.title),make('small',album.name),make('small',album.photos.length+' 张'));
-    chapter.onclick = () => choose(photos.find(p => p.album === album), false, false);
+    chapter.onclick = () => openSeries(album);
     $('chapters').append(chapter);
   }
   for (const name of tabs) $('show-'+name).onclick = () => {
@@ -236,6 +276,8 @@
     updateURL(name!=='book');
   };
   $('home').onclick = () => choose(selected[0], false, true);
+  $('back-to-series').onclick = () => openSeries(current.album);
+  $('index-title').tabIndex = -1;
   $('explore-archive').textContent = '浏览全部 ' + photos.length + ' 张 ↗';
   $('explore-archive').onclick = () => { category = ''; switchPage('index'); updateURL(true); };
   $('original').onclick = () => { $('information').close(); cleanView(true); };
