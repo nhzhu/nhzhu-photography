@@ -79,6 +79,8 @@
     $('exhibition-note').hidden = !selectedMode;
     $('explore-archive').hidden = !selectedMode;
     $('back-to-series').hidden = selectedMode;
+    $('capture-line').hidden = selectedMode;
+    $('capture-line').textContent = p.settings.filter(value => value && value !== '—').join(' · ');
     $('place').textContent = p.album.place;
     $('date').dateTime = p.album.date.split(' — ')[0].replace('.','-');
     $('date').textContent = p.album.date;
@@ -145,12 +147,30 @@
     document.body.classList.toggle('secondary',page !== 'book');
     if (page === 'index') renderIndex();
     if (page === 'about') {
-      const photo = photos.find(p => p.file === 'photo-099') || photos[0];
-      $('about-photo').src = src(photo);
-      $('about-photo').alt = photo.alt;
-      $('about-caption').textContent = photo.title + '  /  ' + photo.album.place + '  /  ' + photo.album.date;
+      showAboutPlate(aboutPlateIndex);
       $('about').scrollTop = 0;
     }
+  }
+  const aboutPlates = [
+    {file:'photo-099', label:'山野'},
+    {file:'photo-045', label:'日常'},
+    {file:'photo-001', label:'灯火'}
+  ];
+  let aboutPlateIndex = 0;
+  function showAboutPlate(index) {
+    aboutPlateIndex = index;
+    const item = aboutPlates[index];
+    const photo = photos.find(p => p.file === item.file);
+    const image = $('about-photo');
+    image.src = src(photo);
+    image.alt = photo.alt;
+    image.width = photo.width; image.height = photo.height;
+    $('about-image-title').textContent = photo.title;
+    $('about-caption').textContent = photo.album.place + ' / ' + photo.album.date;
+    $('about-plate-number').textContent = padded(index+1) + ' / ' + padded(aboutPlates.length);
+    label($('about-open'), '查看《' + photo.title + '》完整构图');
+    $('about-open').onclick = () => { choose(photo,false,false); cleanView(true); };
+    [...$('about-choices').children].forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
   }
   function updateURL(push = false) {
     const hash = page === 'book' ? (selectedMode ? 'selected/' + current.file : current.file) : page === 'index' && category ? 'index/'+category : page;
@@ -223,7 +243,7 @@
         img.width = p.width; img.height = p.height; img.src = src(p,true);
         const mat = make('span','','mat'); mat.append(img);
         const legend = make('span',p.title,'legend');
-        legend.append(make('small',p.album.name));
+        legend.append(make('small',p.album.place + ' / ' + p.album.date));
         tile.append(mat,legend);
         tile.onclick = () => { choose(p,false,false); $('stage').focus({preventScroll:true}); };
         return tile;
@@ -256,6 +276,16 @@
     label($('fullscreen'),full ? '退出全屏' : '全屏');
     sizePhoto();
   }
+  aboutPlates.forEach((item, i) => {
+    const photo = photos.find(p => p.file === item.file);
+    const button = make('button','','plate-choice');
+    label(button,item.label + ' · ' + photo.title);
+    const image = new Image(); image.src = src(photo,true); image.alt = ''; image.decoding = 'async';
+    image.width = photo.width; image.height = photo.height;
+    button.append(image,make('span',item.label),make('small',padded(i+1)));
+    button.onclick = () => showAboutPlate(i);
+    $('about-choices').append(button);
+  });
   $('archive-note').textContent = albums.length + ' 个系列 / ' + photos.length + ' 张照片';
   for (const album of [{id:'',name:'系列'},{id:'all',name:'全部照片'},...albums]) {
     const filter = make('button',album.name);
