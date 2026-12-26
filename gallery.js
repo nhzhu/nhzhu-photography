@@ -58,12 +58,14 @@
     current = p;
     if (newAlbum) buildStrip(p.album);
     $('place').textContent = p.album.place;
-    $('date').dateTime = p.album.date.replace('.','-');
+    $('date').dateTime = p.album.date.split(' — ')[0].replace('.','-');
     $('date').textContent = p.album.date;
     $('title').textContent = p.title;
     $('now').textContent = padded(p.i+1);
     $('announce').textContent = p.album.name + '，第' + (p.i+1) + '张，共' + p.album.photos.length + '张。' + p.title + '。' + p.alt;
     [...$('strip').children].forEach((b,i) => setCurrent(b, i===p.i));
+    const activeThumb = $('strip').children[p.i];
+    if (activeThumb) $('strip').scrollTo({left:activeThumb.offsetLeft - $('strip').clientWidth / 2 + activeThumb.offsetWidth / 2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     $('book').style.setProperty('--tint', ({qingdao:'#182a38',tiantan:'#322721',yonghe:'#293029'})[p.album.id] || '#222');
     load(p);
   }
@@ -118,7 +120,7 @@
     document.body.classList.toggle('secondary',page !== 'book');
     if (page === 'index') renderIndex();
     if (page === 'about') {
-      const photo = photos.find(p => p.file === 'photo-012') || photos[0];
+      const photo = photos.find(p => p.file === 'photo-099') || photos[0];
       $('about-photo').src = src(photo);
       $('about-photo').alt = photo.alt;
       $('about-caption').textContent = photo.title + '  /  ' + photo.album.place + '  /  ' + photo.album.date;
@@ -190,6 +192,7 @@
     label($('fullscreen'),full ? '退出全屏' : '全屏');
     sizePhoto();
   }
+  $('archive-note').textContent = albums.length + ' 个系列 / ' + photos.length + ' 张照片';
   for (const album of [{id:'',name:'全部'},...albums]) {
     const filter = make('button',album.name);
     filter.dataset.album = album.id;
