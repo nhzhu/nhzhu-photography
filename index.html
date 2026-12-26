@@ -7,9 +7,9 @@
   <meta name="description" content="nhzhu.photography 的个人摄影画册。海岸、山野、街巷与校园，在日常和旅途中收藏光线。">
   <title>nhzhu.photography · 摄影画册</title>
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=20261226-curated1">
-  <script defer src="photos.js?v=20261226-curated1"></script>
-  <script defer src="gallery.js?v=20261226-curated1"></script>
+  <link rel="stylesheet" href="style.css?v=20261226-archive-preview3">
+  <script defer src="photos.js?v=20261226-archive-preview3"></script>
+  <script defer src="gallery.js?v=20261226-archive-preview3"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -37,13 +37,14 @@
     <div class="shading"></div>
     <footer id="dock">
       <div class="caption" id="caption">
-        <p id="exhibition-note">山海与人间 / 精选十六帧</p>
+        <p id="exhibition-note">山海与人间 / 精选十九帧</p>
         <h1 id="title"></h1>
         <div class="meta">
           <svg aria-hidden="true"><use href="#pin"/></svg>
           <span id="place"></span><span class="dash"></span><time id="date"></time>
           <button id="details" class="icon" title="拍摄信息" aria-label="拍摄信息" aria-haspopup="dialog"><svg><use href="#info"/></svg></button>
         </div>
+        <button id="back-to-series" class="archive-link" hidden>返回本系列目录 ↗</button>
         <button id="explore-archive" class="archive-link">浏览全部作品 ↗</button>
       </div>
       <div id="strip" role="group" aria-label="本组照片"></div>
@@ -58,9 +59,13 @@
   </main>
   <section id="index" aria-label="作品索引" hidden>
     <div class="index-head">
-      <h2>影像目录<sup id="result-count"></sup></h2>
+      <div class="archive-heading"><p class="eyebrow">THE ARCHIVE / 影像档案</p><h2><span id="index-title">系列目录</span><sup id="result-count"></sup></h2><p id="index-summary" class="index-summary"></p></div>
       <div id="filters" role="group" aria-label="按系列筛选"></div>
     </div>
+    <section id="series-intro" aria-labelledby="series-title" hidden>
+      <div class="series-heading"><div><p id="series-meta" class="eyebrow"></p><h3 id="series-title"></h3></div><button id="series-start" class="text-link">从第一张开始 ↗</button></div>
+      <p id="series-note"></p>
+    </section>
     <div id="catalog"></div>
   </section>
   <section id="about" aria-label="关于" hidden>
