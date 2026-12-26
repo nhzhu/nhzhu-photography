@@ -3,6 +3,21 @@
   const $ = id => document.getElementById(id);
   const albums = window.albums;
   const photos = albums.flatMap(album => album.photos.map((p, i) => ({...p, album, i})));
+  // A four-chapter exhibition. Keep archive IDs and series ordering intact.
+  const exhibition = [
+    { name:'山海之间', files:['photo-099','photo-106','photo-038','photo-094'] },
+    { name:'人间片刻', files:['photo-057','photo-062','photo-065','photo-051'] },
+    { name:'光落檐间', files:['photo-045','photo-048','photo-023','photo-012'] },
+    { name:'灯火归途', files:['photo-034','photo-077','photo-079','photo-001'] }
+  ];
+  const selected = exhibition.flatMap((chapter, chapterIndex) => chapter.files.map(file => {
+    const photo = photos.find(p => p.file === file);
+    if (!photo) throw new Error('Missing selected photograph: ' + file);
+    return {...photo, chapter:chapter.name, chapterIndex};
+  }));
+  let selectedMode = true;
+  let stripKey = '';
+  const sequence = () => selectedMode ? selected : photos.filter(p => p.album === current.album);
   const padded = n => String(n).padStart(2,'0');
   const src = (p, small = false) => 'images/' + p.file + (small ? '-sm' : '') + '.jpg';
   const tabs = ['book','index','about'];
@@ -24,7 +39,6 @@
   function needsFrame(p) {
     const ratio = innerWidth / innerHeight;
     // Only crop across similar aspect ratios. The coastal cover has a separate phone crop.
-    if (p === photos[0] && ratio < 1) return false;
     const factor = ratio * p.height / p.width;
     return factor > 1.51 || factor < .66;
   }
@@ -34,11 +48,11 @@
     $('book').classList.toggle('framed',framed);
     if (displayed) displayed.classList.toggle('framed', framed);
   }
-  function load(p) { const ticket = ++serial; const canvas = $('canvas'); let thumbFailed = false, fullFailed = false, fullReady = false; $('load-error').hidden = true; const makeSlide = () => { const img = new Image(); img.className = 'slide'; img.alt = p.alt; img.decoding = 'async'; img.style.objectPosition = p.focus || '50% 50%'; return img; }; const fail = () => { if (ticket !== serial || !thumbFailed || !fullFailed) return; canvas.replaceChildren(); $('load-error').hidden = false; play(false); }; const show = img => { if (ticket !== serial) return; displayed = img; sizePhoto(); const old = [...canvas.children]; canvas.append(img); requestAnimationFrame(() => { if (ticket !== serial) { img.remove(); return; } img.classList.add('visible'); old.forEach(node => node.classList.remove('visible')); setTimeout(() => old.forEach(node => node.remove()), 250); }); }; const thumb = makeSlide(); thumb.onload = () => { if (!fullReady) show(thumb); }; thumb.onerror = () => { thumbFailed = true; fail(); }; thumb.src = src(p, true); const full = makeSlide(); full.fetchPriority = 'high'; full.onload = async () => { try { await full.decode(); } catch {} if (ticket !== serial) return; fullReady = true; show(full); if (!navigator.connection?.saveData) prefetch.src = src(photos[(photos.indexOf(p) + 1) % photos.length]); }; full.onerror = () => { fullFailed = true; fail(); }; full.src = src(p); }   function buildStrip(album) {
+  function load(p) { const ticket = ++serial; const canvas = $('canvas'); let thumbFailed = false, fullFailed = false, fullReady = false; $('load-error').hidden = true; const makeSlide = () => { const img = new Image(); img.className = 'slide'; img.alt = p.alt; img.decoding = 'async'; img.style.objectPosition = p.focus || '50% 50%'; return img; }; const fail = () => { if (ticket !== serial || !thumbFailed || !fullFailed) return; canvas.replaceChildren(); $('load-error').hidden = false; play(false); }; const show = img => { if (ticket !== serial) return; displayed = img; sizePhoto(); const old = [...canvas.children]; canvas.append(img); requestAnimationFrame(() => { if (ticket !== serial) { img.remove(); return; } img.classList.add('visible'); old.forEach(node => node.classList.remove('visible')); setTimeout(() => old.forEach(node => node.remove()), 250); }); }; const thumb = makeSlide(); thumb.onload = () => { if (!fullReady) show(thumb); }; thumb.onerror = () => { thumbFailed = true; fail(); }; thumb.src = src(p, true); const full = makeSlide(); full.fetchPriority = 'high'; full.onload = async () => { try { await full.decode(); } catch {} if (ticket !== serial) return; fullReady = true; show(full); if (!navigator.connection?.saveData) { const items = sequence(); prefetch.src = src(items[(items.indexOf(p) + 1) % items.length]); } }; full.onerror = () => { fullFailed = true; fail(); }; full.src = src(p); }   function buildStrip() {
     const strip = $('strip');
-    strip.setAttribute('aria-label', album.name + '系列');
+    strip.setAttribute('aria-label', selectedMode ? '首页精选 · 十六帧' : current.album.name + '系列');
     strip.replaceChildren();
-    for (const p of photos.filter(p => p.album === album)) {
+    for (const p of sequence()) {
       const button = make('button');
       label(button, p.title);
       const thumb = new Image();
@@ -50,21 +64,26 @@
       button.onclick = () => choose(p);
       strip.append(button);
     }
-    $('count').textContent = padded(album.photos.length);
+    $('count').textContent = padded(sequence().length);
   }
   function showPhoto(p) {
-    if (p === current) return;
-    const newAlbum = p.album !== current?.album;
+    const key = selectedMode ? 'selected' : p.album.id;
+    if (p === current && stripKey === key) return;
     current = p;
-    if (newAlbum) buildStrip(p.album);
+    if (stripKey !== key) { stripKey = key; buildStrip(); }
+    const position = sequence().indexOf(p);
+    $('book').classList.toggle('exhibition', selectedMode);
+    $('caption').dataset.kicker = selectedMode ? padded(p.chapterIndex + 1) + ' / ' + p.chapter + ' · SELECTED' : 'FIELD NOTES / ' + p.album.name;
+    $('exhibition-note').hidden = !selectedMode;
+    $('explore-archive').hidden = !selectedMode;
     $('place').textContent = p.album.place;
     $('date').dateTime = p.album.date.split(' — ')[0].replace('.','-');
     $('date').textContent = p.album.date;
     $('title').textContent = p.title;
-    $('now').textContent = padded(p.i+1);
-    $('announce').textContent = p.album.name + '，第' + (p.i+1) + '张，共' + p.album.photos.length + '张。' + p.title + '。' + p.alt;
-    [...$('strip').children].forEach((b,i) => setCurrent(b, i===p.i));
-    const activeThumb = $('strip').children[p.i];
+    $('now').textContent = padded(position+1);
+    $('announce').textContent = (selectedMode ? '首页精选，' + p.chapter : p.album.name) + '，第' + (position+1) + '张，共' + sequence().length + '张。' + p.title + '。' + p.alt;
+    [...$('strip').children].forEach((b,i) => setCurrent(b, i===position));
+    const activeThumb = $('strip').children[position];
     if (activeThumb) $('strip').scrollTo({left:activeThumb.offsetLeft - $('strip').clientWidth / 2 + activeThumb.offsetWidth / 2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     $('book').style.setProperty('--tint', ({qingdao:'#182a38',tiantan:'#322721',yonghe:'#293029'})[p.album.id] || '#222');
     load(p);
@@ -100,10 +119,13 @@
   }
   function step(amount, auto = false) {
     if (page !== 'book' || $('information').open) return;
-    const index = (photos.indexOf(current) + amount + photos.length) % photos.length;
-    choose(photos[index], auto);
+    const items = sequence();
+    if (auto && selectedMode && items.indexOf(current) === items.length - 1) { play(false); return; }
+    const index = (items.indexOf(current) + amount + items.length) % items.length;
+    choose(items[index], auto);
   }
-  function choose(p, auto = false) {
+  function choose(p, auto = false, curated = selectedMode) {
+    selectedMode = curated;
     if (!auto) play(false);
     if (page !== 'book') switchPage('book');
     showPhoto(p);
@@ -128,7 +150,7 @@
     }
   }
   function updateURL(push = false) {
-    const hash = page === 'book' ? current.file : page === 'index' && category ? 'index/'+category : page;
+    const hash = page === 'book' ? (selectedMode ? 'selected/' + current.file : current.file) : page === 'index' && category ? 'index/'+category : page;
     document.title = (page === 'book' ? current.title : page === 'index' ? '作品索引' : '关于画册') + ' · nhzhu.photography';
     if (location.hash === '#'+hash) return;
     try {
@@ -139,8 +161,10 @@
     if ($('information').open) $('information').close();
     const [id,filter] = location.hash.slice(1).split('/');
     category = albums.some(a => a.id===filter) ? filter : '';
-    const photo = photos.find(p => p.file===id);
-    showPhoto(photo || (id === 'index' || id === 'about' ? current : null) || photos[0]);
+    const secondary = id === 'index' || id === 'about';
+    if (!secondary) selectedMode = !id || id === 'selected';
+    const photo = secondary ? current || selected[0] : selectedMode ? selected.find(p => p.file === filter) || selected[0] : photos.find(p => p.file === id);
+    showPhoto(photo || (selectedMode ? selected[0] : photos[0]));
     switchPage(id === 'index' || id === 'about' ? id : 'book');
     updateURL();
   }
@@ -162,7 +186,7 @@
       const legend = make('span',p.title,'legend');
       legend.append(make('small',p.album.name));
       tile.append(mat,legend);
-      tile.onclick = () => { choose(p); $('stage').focus({preventScroll:true}); };
+      tile.onclick = () => { choose(p, false, false); $('stage').focus({preventScroll:true}); };
       return tile;
     }));
     $('index').scrollTop = 0;
@@ -201,16 +225,19 @@
     if (!album.id) continue;
     const chapter = make('button');
     chapter.append(make('span',album.title),make('small',album.name),make('small',album.photos.length+' 张'));
-    chapter.onclick = () => choose(photos.find(p => p.album === album));
+    chapter.onclick = () => choose(photos.find(p => p.album === album), false, false);
     $('chapters').append(chapter);
   }
   for (const name of tabs) $('show-'+name).onclick = () => {
+    if (name === 'book') { choose(selected[0], false, true); return; }
     if (name === page) return;
     if (name === 'index') category = '';
     switchPage(name);
     updateURL(name!=='book');
   };
-  $('home').onclick = () => choose(photos[0]);
+  $('home').onclick = () => choose(selected[0], false, true);
+  $('explore-archive').textContent = '浏览全部 ' + photos.length + ' 张 ↗';
+  $('explore-archive').onclick = () => { category = ''; switchPage('index'); updateURL(true); };
   $('original').onclick = () => { $('information').close(); cleanView(true); };
   $('details').onclick = showInfo;
   $('dismiss').onclick = () => $('information').close();

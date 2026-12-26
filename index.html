@@ -7,9 +7,9 @@
   <meta name="description" content="nhzhu.photography 的个人摄影画册。海岸、山野、街巷与校园，在日常和旅途中收藏光线。">
   <title>nhzhu.photography · 摄影画册</title>
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=20261226">
-  <script defer src="photos.js?v=20261226"></script>
-  <script defer src="gallery.js?v=20261226"></script>
+  <link rel="stylesheet" href="style.css?v=20261226-curated1">
+  <script defer src="photos.js?v=20261226-curated1"></script>
+  <script defer src="gallery.js?v=20261226-curated1"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -36,13 +36,15 @@
     <p id="load-error" hidden role="alert">图片未能载入，请切换作品或重新打开画册。</p>
     <div class="shading"></div>
     <footer id="dock">
-      <div class="caption">
+      <div class="caption" id="caption">
+        <p id="exhibition-note">山海与人间 / 精选十六帧</p>
         <h1 id="title"></h1>
         <div class="meta">
           <svg aria-hidden="true"><use href="#pin"/></svg>
           <span id="place"></span><span class="dash"></span><time id="date"></time>
           <button id="details" class="icon" title="拍摄信息" aria-label="拍摄信息" aria-haspopup="dialog"><svg><use href="#info"/></svg></button>
         </div>
+        <button id="explore-archive" class="archive-link">浏览全部作品 ↗</button>
       </div>
       <div id="strip" role="group" aria-label="本组照片"></div>
       <div class="transport">
