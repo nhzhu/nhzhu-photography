@@ -7,9 +7,9 @@
   <meta name="description" content="nhzhu.photography 的个人摄影画册。海岸、山野、街巷与校园，在日常和旅途中收藏光线。">
   <title>nhzhu.photography · 摄影画册</title>
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=20261226-archive-preview3">
-  <script defer src="photos.js?v=20261226-archive-preview3"></script>
-  <script defer src="gallery.js?v=20261226-archive-preview3"></script>
+  <link rel="stylesheet" href="style.css?v=20261226-notes-preview2">
+  <script defer src="photos.js?v=20261226-notes-preview2"></script>
+  <script defer src="gallery.js?v=20261226-notes-preview2"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -44,6 +44,7 @@
           <span id="place"></span><span class="dash"></span><time id="date"></time>
           <button id="details" class="icon" title="拍摄信息" aria-label="拍摄信息" aria-haspopup="dialog"><svg><use href="#info"/></svg></button>
         </div>
+        <p id="capture-line" class="capture-line" hidden></p>
         <button id="back-to-series" class="archive-link" hidden>返回本系列目录 ↗</button>
         <button id="explore-archive" class="archive-link">浏览全部作品 ↗</button>
       </div>
@@ -59,7 +60,7 @@
   </main>
   <section id="index" aria-label="作品索引" hidden>
     <div class="index-head">
-      <div class="archive-heading"><p class="eyebrow">THE ARCHIVE / 影像档案</p><h2><span id="index-title">系列目录</span><sup id="result-count"></sup></h2><p id="index-summary" class="index-summary"></p></div>
+      <div class="archive-heading"><p class="eyebrow">COLLECTION / 作品集</p><h2><span id="index-title">系列目录</span><sup id="result-count"></sup></h2><p id="index-summary" class="index-summary"></p></div>
       <div id="filters" role="group" aria-label="按系列筛选"></div>
     </div>
     <section id="series-intro" aria-labelledby="series-title" hidden>
@@ -70,7 +71,13 @@
   </section>
   <section id="about" aria-label="关于" hidden>
     <div class="spread">
-      <figure><img id="about-photo" alt=""><figcaption id="about-caption"></figcaption></figure>
+      <figure class="about-plate">
+        <div class="plate-heading"><span>摄影集</span><span id="about-plate-number">01 / 03</span></div>
+        <button id="about-open" class="about-image" aria-label="查看照片完整构图"><img id="about-photo" alt=""><span class="plate-open" aria-hidden="true">查看完整构图 ↗</span></button>
+        <figcaption><strong id="about-image-title"></strong><span id="about-caption"></span></figcaption>
+        <div id="about-choices" role="group" aria-label="切换手记配图"></div>
+        <p class="plate-footnote">远行，也在日常。</p>
+      </figure>
       <div class="colophon">
         <h2>影像手记</h2>
         <p>相机跟着我走过一些地方，也记下许多平常的日子。青岛的晚灯，养马岛的潮水，渤海船尾追来的海鸥；北京的檐角与秋叶，白石山的层峦，洛阳入夜后的灯火。</p>
@@ -82,9 +89,9 @@
     </div>
   </section>
   <header id="masthead">
-    <button class="brand" id="home" aria-label="NHZHU 影像档案首页">
+    <button class="brand" id="home" aria-label="NHZHU 摄影集首页">
       <svg aria-hidden="true"><use href="#mark"/></svg>
-      <span>NHZHU / 影像档案</span>
+      <span>NHZHU / 摄影集</span>
     </button>
     <nav aria-label="主导航">
       <button id="show-book" aria-current="page">精选</button>
