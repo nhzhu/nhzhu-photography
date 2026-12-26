@@ -17,7 +17,7 @@ img { display:block; }
 .brand svg { display:none; }
 .brand span { font-size:0; }
 .brand span::before { content:"NHZHU"; font:700 23px/1 var(--sans); letter-spacing:-.07em; }
-.brand span::after { content:" /  影像档案"; font:500 10px/1 var(--sans); letter-spacing:.16em; margin-left:10px; vertical-align:3px; }
+.brand span::after { content:" /  摄影集"; font:500 10px/1 var(--sans); letter-spacing:.16em; margin-left:10px; vertical-align:3px; }
 #masthead nav { display:flex; align-items:center; gap:clamp(20px,3vw,48px); height:100%; }
 #masthead nav button { height:100%; position:relative; font-size:12px; letter-spacing:.08em; color:var(--muted); }
 #masthead nav button svg { display:none; }
@@ -266,4 +266,75 @@ dialog { background:#faf8f2d6; border:1px solid #ffffffcc; border-radius:18px; -
 @media(max-width:700px) {
   #filters { flex-wrap:nowrap; overflow-x:auto; max-width:100%; width:100%; padding-bottom:6px; scrollbar-width:thin; }
   #filters button { flex:none; white-space:nowrap; }
+}
+
+/* A small, browsable plate collection alongside the notes. */
+.spread .about-plate { position:sticky; top:0; align-self:start; }
+.plate-heading { display:flex; justify-content:space-between; padding-bottom:14px; color:var(--muted); font-size:10px; letter-spacing:.18em; }
+.plate-heading > span:first-child { color:var(--accent); }
+.about-image { position:relative; display:block; width:100%; background:#e7e5de; cursor:zoom-in; overflow:hidden; }
+.spread .about-image img { display:block; width:100%; height:auto; max-height:none; aspect-ratio:3 / 2; object-fit:cover; }
+.plate-open { position:absolute; bottom:14px; right:16px; color:#fffaf2; font-size:10px; letter-spacing:.07em; opacity:0; transition:opacity .2s; text-shadow:0 1px 8px #111; }
+.about-image:hover .plate-open,.about-image:focus-visible .plate-open { opacity:1; }
+.spread .about-plate figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-top:16px; line-height:1.7; }
+#about-image-title { color:var(--ink); font:400 22px/1.4 var(--serif); }
+#about-caption { color:var(--muted); font-size:11px; }
+#about-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:28px; border-top:1px solid var(--rule); padding-top:20px; }
+.plate-choice { display:grid; grid-template-columns:1fr auto; gap:8px; text-align:left; opacity:.55; transition:opacity .2s; }
+.plate-choice:hover,.plate-choice[aria-pressed="true"] { opacity:1; }
+.spread .plate-choice img { grid-column:1 / -1; width:100%; height:auto; max-height:none; aspect-ratio:3 / 2; object-fit:cover; }
+.plate-choice[aria-pressed="true"] img { outline:1px solid var(--accent); outline-offset:4px; }
+.plate-choice span { font-size:11px; letter-spacing:.12em; }
+.plate-choice small { color:var(--muted); font-size:10px; }
+.plate-footnote { margin-top:24px; color:var(--muted); font:400 15px/1.8 var(--serif); letter-spacing:.12em; }
+@media(max-width:900px) and (min-width:701px) {
+  .spread { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; }
+  .spread .about-plate figcaption { display:block; }
+  #about-caption { display:block; margin-top:6px; }
+}
+@media(max-width:700px) {
+  .brand span::after { content:" / 摄影集"; letter-spacing:.08em; }
+  .spread .about-plate { position:static; }
+  #about-choices { margin-top:22px; gap:14px; }
+  .plate-footnote { margin-top:22px; }
+  .spread { gap:44px; }
+  #about-image-title { font-size:21px; }
+  #about-caption { font-size:10px; }
+}
+@media(max-width:420px) {
+  .brand span::before { font-size:20px; }
+  .brand span::after { display:inline; font-size:9px; margin-left:7px; }
+  #masthead { gap:8px; }
+  #masthead nav { gap:10px; }
+  #utilities .icon { width:24px; }
+  .spread .about-plate figcaption { display:block; }
+  #about-caption { display:block; margin-top:5px; }
+}
+
+/* Archive captions belong to the photograph, with a feathered blur below. */
+#catalog.photo-catalog .tile { position:relative; overflow:hidden; }
+#catalog.photo-catalog .tile::after { content:""; display:block; position:absolute; z-index:1; inset:auto 0 0; height:52%; pointer-events:none; -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); -webkit-mask-image:linear-gradient(to top,#000,rgba(0,0,0,.75) 35%,transparent); mask-image:linear-gradient(to top,#000,rgba(0,0,0,.75) 35%,transparent); }
+#catalog.photo-catalog .legend { position:absolute; z-index:2; inset:auto 0 0; display:block; padding:48px 16px 15px; color:#fffaf2; background:linear-gradient(to top,rgba(9,14,15,.74),rgba(9,14,15,.18) 65%,transparent); text-shadow:0 1px 8px rgba(0,0,0,.25); }
+#catalog.photo-catalog .legend small { display:block; color:rgba(255,250,242,.76); font-size:10px; line-height:1.7; margin-top:5px; white-space:normal; }
+#catalog.photo-catalog .tile:hover img { opacity:1; }
+#book:not(.exhibition):not(.clean) #stage { inset:0; }
+#book:not(.exhibition):not(.clean) .slide { object-fit:cover; padding:0; }
+#book:not(.exhibition):not(.clean) .shading { display:block; position:absolute; inset:0; background:linear-gradient(to top,rgba(9,14,15,.8),rgba(9,14,15,.18) 40%,transparent 68%); }
+#book:not(.exhibition):not(.clean) .shading::before { content:""; position:absolute; inset:auto 0 0; height:58%; -webkit-backdrop-filter:blur(13px); backdrop-filter:blur(13px); -webkit-mask-image:linear-gradient(to top,#000,rgba(0,0,0,.8) 27%,transparent 100%); mask-image:linear-gradient(to top,#000,rgba(0,0,0,.8) 27%,transparent 100%); }
+#book:not(.exhibition):not(.clean) .caption { left:clamp(24px,4vw,64px); right:auto; top:auto; bottom:112px; width:min(64%,720px); }
+#book:not(.exhibition):not(.clean) #title { font-size:clamp(34px,4.8vw,60px); line-height:1.2; }
+.capture-line { color:rgba(255,250,242,.7); font-size:11px; line-height:1.8; letter-spacing:.06em; margin-top:9px; }
+#book:not(.exhibition):not(.clean) #strip { left:clamp(24px,4vw,64px); right:210px; background:rgba(18,24,25,.2); }
+@media(max-width:700px) {
+  #catalog.photo-catalog .legend { padding:36px 11px 11px; font-size:15px; }
+  #catalog.photo-catalog .legend small { font-size:9px; margin-top:4px; }
+  #book:not(.exhibition):not(.clean) .caption { left:20px; right:20px; width:auto; bottom:104px; }
+  #book:not(.exhibition):not(.clean) #title { font-size:32px; }
+  #book:not(.exhibition):not(.clean) #strip { left:20px; right:158px; bottom:20px; }
+  .capture-line { font-size:10px; letter-spacing:.02em; margin-top:6px; }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  #book:not(.exhibition):not(.clean) .caption { bottom:70px; }
+  #book:not(.exhibition):not(.clean) #title { font-size:28px; }
+  .capture-line { margin-top:4px; }
 }
